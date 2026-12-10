@@ -3,10 +3,7 @@ from django.conf import settings
 from django.urls import reverse
 from decimal import Decimal
 
-try:
-    MP_SDK = mercadopago.SDK(settings.MP_ACCESS_TOKEN)
-except AttributeError:
-    MP_SDK = None
+MP_SDK = mercadopago.SDK(settings.MP_ACCESS_TOKEN) if settings.MP_ACCESS_TOKEN else None
 
 
 def create_mp_preference(order, request, order_items_list):

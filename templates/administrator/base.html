@@ -1,1 +1,8 @@
-{% extends 'base_cafe.html' %}{% block header %}{% include 'design.html' %}{% endblock %}{% block title %}Administração — São Gabriel{% endblock %}{% block content %}<section class="sg-container sg-page"><nav class="sg-admin-nav" aria-label="Administração"><a href="{% url 'dashboard' %}">Visão geral</a><a href="{% url 'product_list' %}">Produtos</a><a href="{% url 'product_create' %}">Cadastrar produto</a><a href="{% url 'store:index' %}">Ver loja ↗</a></nav>{% block admin_content %}{% endblock %}</section>{% endblock %}
+{% extends 'base_cafe.html' %}{% load i18n %}
+{% block header %}
+<header class="sg-admin-masthead"><div class="sg-container"><a class="sg-logo" href="{% url 'dashboard' %}"><strong>são gabriel</strong></a><span class="sg-admin-context">Administração</span><div class="sg-admin-masthead-actions"><a href="{% url 'store:index' %}">Ver loja</a><a href="{% url 'users:perfil' %}">Minha conta</a><form method="post" action="{% url 'users:logout' %}">{% csrf_token %}<button type="submit">Sair</button></form></div></div></header>
+{% endblock %}
+{% block title %}Administração — São Gabriel{% endblock %}
+{% block content %}{% language 'pt-br' %}
+<section class="sg-container sg-page"><nav class="sg-admin-nav" aria-label="Administração"><a href="{% url 'dashboard' %}" {% if request.resolver_match.url_name == 'dashboard' %}aria-current="page"{% endif %}>Visão geral</a><a href="{% url 'product_list' %}" {% if request.resolver_match.url_name == 'product_list' or request.resolver_match.url_name == 'product_edit' %}aria-current="page"{% endif %}>Produtos</a><a href="{% url 'product_create' %}" {% if request.resolver_match.url_name == 'product_create' %}aria-current="page"{% endif %}>Cadastrar produto</a></nav>{% block admin_content %}{% endblock %}</section>
+{% endlanguage %}{% endblock %}

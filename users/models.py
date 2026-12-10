@@ -10,6 +10,13 @@ class Users(models.Model):
     email = models.CharField(max_length=50, unique=True)
     password = models.CharField(max_length=200)
 
+    is_admin = models.BooleanField(default=False)
+    is_active = models.BooleanField(default=True)
+
+    def get_session_auth_hash(self):
+        from django.utils.crypto import salted_hmac
+        return salted_hmac('sao_gabriel.store.session', self.password, algorithm='sha256').hexdigest()
+
     def set_password(self, raw_password):
         self.password = make_password(raw_password)
 
@@ -18,3 +25,9 @@ class Users(models.Model):
 
     class Meta:
         db_table = 'users'
+
+class AuthRateLimit(models.Model):
+    # O identificador é um HMAC; não guardamos IP ou e-mail em texto aberto.
+    key = models.CharField(max_length=64, primary_key=True)
+    attempts = models.PositiveIntegerField(default=0)
+    expires_at = models.DateTimeField(db_index=True)

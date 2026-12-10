@@ -1,32 +1,18 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
 from .models import Product
+from users.security import store_admin_required
+from django.views.decorators.http import require_POST
 
+@store_admin_required
 def admin_dashboard(request):
-    user_id = request.session.get('user_id')
-
-    if not user_id:
-        messages.error(request, "Você precisa fazer login.")
-        return redirect('login')
-
-    if user_id != 1:
-        messages.error(request, "Acesso negado: apenas administradores podem acessar.")
-        return redirect('index')
 
     return render(request, 'administrator/admin_dashboard.html', {
         'titulo_gerenciamento': 'Painel do Administrador',
     })
 
+@store_admin_required
 def product_list(request):
-    user_id = request.session.get('user_id')
-
-    if not user_id:
-        messages.error(request, "Você precisa fazer login.")
-        return redirect('login')
-
-    if user_id != 1:
-        messages.error(request, "Acesso negado: apenas administradores podem acessar.")
-        return redirect('index')
 
     products = Product.objects.all()
     context = {
@@ -36,16 +22,8 @@ def product_list(request):
     return render(request, 'administrator/product_list.html', context)
 
 
+@store_admin_required
 def product_create(request):
-    user_id = request.session.get('user_id')
-
-    if not user_id:
-        messages.error(request, "Você precisa fazer login.")
-        return redirect('login')
-
-    if user_id != 1:
-        messages.error(request, "Acesso negado: apenas administradores podem acessar.")
-        return redirect('index')
 
     if request.method == 'POST':
         name = request.POST.get('name')
@@ -68,16 +46,8 @@ def product_create(request):
     })
 
 
+@store_admin_required
 def product_edit(request, product_id):
-    user_id = request.session.get('user_id')
-
-    if not user_id:
-        messages.error(request, "Você precisa fazer login.")
-        return redirect('login')
-
-    if user_id != 1:
-        messages.error(request, "Acesso negado: apenas administradores podem acessar.")
-        return redirect('index')
 
     product = get_object_or_404(Product, id=product_id)
 
@@ -102,16 +72,9 @@ def product_edit(request, product_id):
     })
 
 
+@store_admin_required
+@require_POST
 def product_delete(request, product_id):
-    user_id = request.session.get('user_id')
-
-    if not user_id:
-        messages.error(request, "Você precisa fazer login.")
-        return redirect('login')
-
-    if user_id != 1:
-        messages.error(request, "Acesso negado: apenas administradores podem acessar.")
-        return redirect('index')
 
     product = get_object_or_404(Product, id=product_id)
     product.delete()

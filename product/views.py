@@ -13,6 +13,13 @@ def listar_produtos(request):
     kits = request.GET.get('tipo') == 'kits'
     if kits:
         produtos = produtos.filter(name__icontains='kit')
+    formato = request.GET.get('formato', '')
+    if formato == 'graos':
+        produtos = produtos.filter(fk_category_id=1, description__icontains='grãos')
+    elif formato == 'moido':
+        produtos = produtos.filter(fk_category_id=1, description__icontains='moído')
+    else:
+        formato = ''
     if busca:
         from django.db.models import Q
         produtos = produtos.filter(Q(name__icontains=busca) | Q(description__icontains=busca))
@@ -23,6 +30,7 @@ def listar_produtos(request):
         'produtos': produtos,
         'busca': busca,
         'kits': kits,
+        'formato': formato,
         'carrinho_subtotal': cart_data['subtotal']
     }
     return render(request, 'product/listar_produtos.html', context)
@@ -47,10 +55,11 @@ def imagem_catalogo(request, imagem):
     from pathlib import Path
     from django.http import FileResponse, Http404
 
-    if imagem not in {'cafe-v1', 'kit-v1', 'clube-v1', 'clube-v2'}:
+    if imagem not in {'cafe-v1', 'kit-v1', 'clube-v1', 'clube-v2', 'hero-loja-v2', 'cafe-ritual-v2', 'cafe-amanhecer-v2', 'kit-descoberta-v2'}:
         raise Http404('Imagem não encontrada.')
-    caminho = Path(__file__).resolve().parent / 'assets' / 'catalogo' / f'{imagem}.png'
-    resposta = FileResponse(caminho.open('rb'), content_type='image/png')
+    extensao = 'webp' if imagem in {'hero-loja-v2', 'cafe-ritual-v2', 'cafe-amanhecer-v2', 'kit-descoberta-v2'} else 'png'
+    caminho = Path(__file__).resolve().parent / 'assets' / 'catalogo' / f'{imagem}.{extensao}'
+    resposta = FileResponse(caminho.open('rb'), content_type=f'image/{extensao}')
     resposta['Cache-Control'] = 'public, max-age=86400'
     return resposta
 
@@ -59,7 +68,7 @@ def favicon(request):
     from pathlib import Path
     from django.http import FileResponse
 
-    caminho = Path(__file__).resolve().parent / 'assets' / 'catalogo' / 'favicon-cafe.svg'
+    caminho = Path(__file__).resolve().parent / 'assets' / 'catalogo' / 'favicon-sg-v2.svg'
     resposta = FileResponse(caminho.open('rb'), content_type='image/svg+xml')
     resposta['Cache-Control'] = 'public, max-age=86400'
     return resposta

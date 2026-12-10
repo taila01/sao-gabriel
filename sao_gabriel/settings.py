@@ -13,10 +13,13 @@ environ.Env.read_env(BASE_DIR / ".env", overwrite=False)
 # See https://docs.djangoproject.com/en/4.2/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-6x)t22)01f#v8m^la2(l58xtx_af(dh^%%nok@#%!k!wcyad$%'
+SECRET_KEY = os.environ.get('DJANGO_SECRET_KEY', '')
+if not SECRET_KEY:
+    from django.core.exceptions import ImproperlyConfigured
+    raise ImproperlyConfigured('Configure DJANGO_SECRET_KEY no ambiente antes de iniciar o servidor.')
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = os.environ.get("DJANGO_DEBUG", "False" if os.environ.get("VERCEL") else "True").lower() == "true"
+DEBUG = os.environ.get("DJANGO_DEBUG", "False").lower() == "true"
 
 ALLOWED_HOSTS = [
     host.strip()
@@ -87,7 +90,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
-    'django.contrib.auth.middleware.AuthenticationMiddleware'
+    'users.security.StoreAuthenticationMiddleware',
 ]
 
 ROOT_URLCONF = 'sao_gabriel.urls'
@@ -182,6 +185,19 @@ STATIC_URL = 'static/'
 DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
 
 # --- Configurações do Mercado Pago (Sandbox/Teste) ---
-MP_ACCESS_TOKEN = 'APP_USR-2201546978636815-111017-c7629d7e22017f3b3ad4ca670d35e378-2979950899'
+MP_ACCESS_TOKEN = os.environ.get('MP_ACCESS_TOKEN', '')
 # Usa o registro padrão de django.contrib.sites nas telas de autenticação.
 SITE_ID = int(os.environ.get("DJANGO_SITE_ID", "1"))
+
+
+# HTTPS fica obrigatório em produção. O preview local usa DJANGO_DEBUG=True.
+SESSION_COOKIE_HTTPONLY = True
+SESSION_COOKIE_SAMESITE = 'Lax'
+CSRF_COOKIE_SAMESITE = 'Lax'
+SESSION_COOKIE_SECURE = not DEBUG
+CSRF_COOKIE_SECURE = not DEBUG
+SECURE_SSL_REDIRECT = not DEBUG
+SECURE_CONTENT_TYPE_NOSNIFF = True
+# Só habilite se o proxy da hospedagem sobrescreve este cabeçalho.
+if os.environ.get('DJANGO_TRUST_PROXY_HTTPS', '').lower() == 'true':
+    SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')

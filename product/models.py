@@ -20,7 +20,9 @@ class Product(models.Model):
 
     @property
     def imagem_catalogo(self):
-        return {2: 'kit-v1', 3: 'clube-v2'}.get(self.fk_category_id, 'cafe-v1')
+        if self.fk_category_id in (2, 3):
+            return 'kit-descoberta-v2'
+        return 'cafe-amanhecer-v2' if 'moído' in self.description.lower() else 'cafe-ritual-v2'
 
     def __str__(self):
         return self.name

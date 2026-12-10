@@ -17,7 +17,7 @@ def planos_do_clube():
 
 
 def index_home(request):
-    return render(request, 'index.html', {'planos_clube': planos_do_clube()})
+    return render(request, 'index.html', {'planos_clube': planos_do_clube(), 'cafes_destaque': list(Product.objects.filter(fk_category_id=1).order_by('id_product')[:3]) + list(Product.objects.filter(fk_category_id=2).order_by('id_product')[:1])})
 
 
 def clube_view(request):
